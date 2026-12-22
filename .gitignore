@@ -162,6 +162,9 @@ cython_debug/
 # jwt demo
 jwt/*.log
 
+# totp demo
+totp/*.log
+
 # mtls demo
 mtls/certs/
 mtls/*.log
