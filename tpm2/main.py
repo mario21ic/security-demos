@@ -3,9 +3,11 @@
 import os
 import subprocess
 
-# Usamos el TPM físico y el resource manager del kernel
+# Por defecto usamos el TPM físico y el resource manager del kernel.
+# Para usar otro TPM (por ejemplo el emulador swtpm) basta con exportar
+# TPM2TOOLS_TCTI antes de ejecutar el script, ver README.md
 env = os.environ.copy()
-env["TPM2TOOLS_TCTI"] = "device:/dev/tpmrm0"
+env.setdefault("TPM2TOOLS_TCTI", "device:/dev/tpmrm0")
 
 
 def ejecutar(comando):
