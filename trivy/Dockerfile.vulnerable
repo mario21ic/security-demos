@@ -1,0 +1,18 @@
+# Imagen vulnerable A PROPÓSITO. No la uses como base de nada.
+#
+# Problemas que Trivy debe encontrar:
+#   1. Base antigua y sin soporte (Debian 10 "buster", Python 3.8).
+#   2. Dependencias de Python con CVE conocidos.
+#   3. Una llave privada copiada dentro de la imagen (COPY de toda la carpeta).
+#   4. Dockerfile sin USER (corre como root) y sin HEALTHCHECK.
+FROM python:3.8-slim-buster
+
+WORKDIR /app
+
+# Copia TODA la carpeta, incluida app/deploy_key.pem.
+COPY app/ /app/
+
+RUN pip install -r requirements-vulnerable.txt
+
+EXPOSE 5030
+CMD ["python", "app.py"]

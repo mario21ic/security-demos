@@ -1,0 +1,13 @@
+# Excepciones aceptadas, cada una con motivo y fecha de caducidad.
+# Se usa con: trivy image --ignorefile .trivyignore.yaml ...
+# (Trivy solo carga por su cuenta un archivo llamado ".trivyignore".)
+vulnerabilities:
+  - id: CVE-2025-47273
+    purls:
+      - pkg:pypi/setuptools@70.3.0
+    statement: >-
+      setuptools 70.3.0 es una copia que pip trae dentro (pip/_vendor), no un
+      paquete instalado. El fallo está en PackageIndex, que descarga paquetes
+      desde URL no confiables; pip no usa ese código y el contenedor no
+      ejecuta pip al arrancar. Se revisa cuando pip actualice su copia.
+    expired_at: 2027-06-30

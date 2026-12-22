@@ -1,0 +1,4 @@
+# La llave de mentira la genera run_demo.sh; nunca se sube al repo.
+app/deploy_key.pem
+reportes/
+.venv/

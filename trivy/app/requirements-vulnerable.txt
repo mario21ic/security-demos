@@ -1,0 +1,7 @@
+# Versiones de 2018-2019, con CVE conocidos. Solo para la imagen vulnerable.
+Flask==1.0.2
+Jinja2==2.10
+Werkzeug==0.16.0
+MarkupSafe==1.1.1
+itsdangerous==1.1.0
+click==7.0
