@@ -1,0 +1,8 @@
+# Registry local para la demo. Cosign guarda las firmas y las atestaciones
+# en el mismo registry que la imagen, así que hace falta uno donde escribir.
+services:
+  registry:
+    image: registry:3
+    ports:
+      # Solo en loopback. El 5000 suele estar ocupado en macOS (AirPlay).
+      - "127.0.0.1:${REGISTRY_PORT:-5050}:5000"
