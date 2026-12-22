@@ -19,7 +19,7 @@ El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
 ## Seguridad de aplicaciones
 
 - [ ] 8. Inyección SQL, XSS y SSRF: versión vulnerable y corregida
-- [x] 9. Rate limiting contra fuerza bruta
+- [x] 9. Rate limiting contra fuerza bruta (ver [`rate-limiting/`](rate-limiting/))
 
 ## Contenedores y CI
 
