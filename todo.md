@@ -29,7 +29,7 @@ El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
 
 ## Por completar
 
-- [ ] 13. `vpn/` está vacía: podría ser WireGuard
+- [x] 13. VPN con WireGuard (ver [`vpn/`](vpn/))
 - [ ] 14. `tpm2/` tiene un script sin README: podría sellar una llave con un TPM simulado
 
 ## Orden sugerido

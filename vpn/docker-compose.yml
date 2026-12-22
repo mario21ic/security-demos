@@ -1,0 +1,90 @@
+# Valores de DEMO. Dos redes de Docker simulan Internet y una red privada:
+#
+#   internet (172.30.0.0/24)   cliente, intruso y la cara pública del servidor
+#   lan      (10.50.0.0/24)    intranet y la cara privada del servidor
+#   VPN      (10.8.0.0/24)     existe solo dentro del túnel WireGuard (wg0)
+x-wireguard: &wireguard
+  build: .
+  image: security-demos/wireguard
+  cap_add:
+    - NET_ADMIN            # crear wg0, rutas e iptables
+  devices:
+    - /dev/net/tun         # solo se usa si hay que caer a wireguard-go
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  # Contenedor de un solo uso: genera las llaves y los wg0.conf y termina.
+  init:
+    build: .
+    image: security-demos/wireguard
+    command: ["/demo/generar_config.sh"]
+    network_mode: none
+    volumes:
+      - servidor-conf:/out/servidor
+      - cliente-conf:/out/cliente
+      - intruso-conf:/out/intruso
+
+  # Servidor VPN: lo único expuesto a "Internet" es el puerto UDP 51820.
+  servidor:
+    <<: *wireguard
+    command: ["/demo/servidor.sh"]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - servidor-conf:/etc/wireguard
+    networks:
+      internet:
+        ipv4_address: 172.30.0.10
+      lan:
+        ipv4_address: 10.50.0.2
+    healthcheck:
+      test: ["CMD", "wg", "show", "wg0"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # Servicio interno: solo vive en la red privada.
+  intranet:
+    build: .
+    image: security-demos/wireguard
+    command: ["python3", "/demo/intranet.py"]
+    networks:
+      lan:
+        ipv4_address: 10.50.0.10
+
+  # Empleado remoto: su llave pública está registrada en el servidor.
+  cliente:
+    <<: *wireguard
+    volumes:
+      - cliente-conf:/etc/wireguard
+    networks:
+      internet:
+        ipv4_address: 172.30.0.20
+
+  # Atacante: conoce la IP, el puerto y la llave pública del servidor,
+  # pero su propia llave no está registrada.
+  intruso:
+    <<: *wireguard
+    volumes:
+      - intruso-conf:/etc/wireguard
+    networks:
+      internet:
+        ipv4_address: 172.30.0.66
+
+networks:
+  internet:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  lan:
+    internal: true         # sin salida al exterior
+    ipam:
+      config:
+        - subnet: 10.50.0.0/24
+
+volumes:
+  servidor-conf:
+  cliente-conf:
+  intruso-conf:
