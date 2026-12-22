@@ -159,4 +159,3 @@ openssl pkcs12 -export -inkey certs/demo.local.key -in certs/demo.local.crt \
 
 - Los comandos usan la sintaxis de OpenSSL 3.x, que es la que trae Ubuntu 26.04 LTS.
 - La llave privada (`.key`) no se comparte ni se sube a git. El certificado (`.crt`) sí es público.
-- Los navegadores rechazan certificados de servidor con más de 398 días de validez, incluso si son de confianza.
