@@ -1,0 +1,23 @@
+# Configuración de Gitleaks para la demo.
+# Gitleaks la lee sola si está en la raíz del repo con este nombre.
+title = "Reglas de la demo"
+
+# Parte de las reglas que trae Gitleaks (más de 200: AWS, GitHub, Slack,
+# llaves privadas...) y añade lo de abajo. Sin esto, solo valdrían las propias.
+[extend]
+useDefault = true
+
+# Regla propia: un token con el formato de nuestra empresa imaginaria.
+# Ninguna regla pública lo conoce, así que hay que describirlo aquí.
+[[rules]]
+id = "acme-token-interno"
+description = "Token interno de ACME (acme_live_ seguido de 32 hexadecimales)"
+regex = '''\bacme_live_[0-9a-f]{32}\b'''
+# Gitleaks solo evalúa la regex en los archivos que contienen la palabra clave.
+keywords = ["acme_live_"]
+
+# Excepción global: los datos de prueba pueden parecer secretos sin serlo.
+# Cuanto más estrecha la ruta, mejor: una excepción amplia es un punto ciego.
+[[allowlists]]
+description = "Datos de prueba, no son credenciales reales"
+paths = ['''^tests/fixtures/''']
