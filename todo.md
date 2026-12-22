@@ -6,7 +6,7 @@ El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
 ## Certificados e identidad
 
 - [x] 1. mTLS entre dos servicios en Python, con una CA propia (ver [`mtls/`](mtls/))
-- [ ] 2. Login con OpenID Connect usando Keycloak
+- [x] 2. Login con OpenID Connect usando Keycloak
 - [ ] 3. Passkeys (WebAuthn), que también funcionaría con la Nitrokey
 - [ ] 4. Segundo factor con TOTP
 
