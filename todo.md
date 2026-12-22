@@ -12,7 +12,7 @@ El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
 
 ## Secretos y cifrado
 
-- [ ] 5. HashiCorp Vault con credenciales dinámicas
+- [x] 5. HashiCorp Vault con credenciales dinámicas
 - [ ] 6. Secretos cifrados en Git con SOPS y age
 - [x] 7. Hash de contraseñas con Argon2 frente a MD5 (ver [`hashing/`](hashing/))
 
