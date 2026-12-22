@@ -1,0 +1,30 @@
+# Credenciales de DEMO con valores por defecto. Se pueden sobreescribir con
+# variables de entorno (o un fichero .env) antes de "docker compose up".
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    # start-dev: HTTP sin TLS y base de datos en fichero. Solo para desarrollo.
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      # URL que ve el navegador; es la que aparece como "iss" en los tokens.
+      KC_HOSTNAME: http://localhost:8080
+      # Permite que la app llame a Keycloak por la red interna (http://keycloak:8080).
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./realm-demo.json:/opt/keycloak/data/import/realm-demo.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  app:
+    build: .
+    profiles: ["app"]   # solo con: docker compose --profile app up
+    environment:
+      OIDC_ISSUER: http://localhost:8080/realms/demo
+      OIDC_INTERNAL_ISSUER: http://keycloak:8080/realms/demo
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-demo-app-secret}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - keycloak
