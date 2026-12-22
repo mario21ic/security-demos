@@ -30,7 +30,7 @@ El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
 ## Por completar
 
 - [x] 13. VPN con WireGuard (ver [`vpn/`](vpn/))
-- [ ] 14. `tpm2/` tiene un script sin README: podría sellar una llave con un TPM simulado
+- [x] 14. TPM 2.0 con `tpm2-tools`, también con un TPM emulado por swtpm (ver [`tpm2/`](tpm2/)). Pendiente: sellar una llave
 
 ## Orden sugerido
 
