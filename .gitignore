@@ -164,3 +164,7 @@ jwt/*.log
 
 # totp demo
 totp/*.log
+
+# mtls demo
+mtls/certs/
+mtls/*.log

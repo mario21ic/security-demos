@@ -1,6 +1,6 @@
 """Cliente de la demo: activa el segundo factor y prueba los ataques típicos.
 
-Requiere app.py corriendo en el puerto 5010.
+Requiere app.py corriendo en el puerto 5020.
 
   python3 client.py            recorrido automático (pyotp hace de app del teléfono)
   python3 client.py --manual   muestra el QR para que lo escanees con tu teléfono
@@ -13,7 +13,7 @@ import pyotp
 import qrcode
 import requests
 
-APP_URL = os.environ.get("APP_URL", "http://127.0.0.1:5010")
+APP_URL = os.environ.get("APP_URL", "http://127.0.0.1:5020")
 
 failures = 0
 

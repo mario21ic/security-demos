@@ -7,7 +7,7 @@ que el servidor debe rechazar.
 
 ```
   ALTA (una sola vez)
-  client.py ── POST /2fa/setup ──────────────▶ app.py :5010
+  client.py ── POST /2fa/setup ──────────────▶ app.py :5020
             ◀── secreto + URI otpauth:// (QR) ──  (guarda el secreto como "pendiente")
             ── POST /2fa/confirm + código ────▶  (lo activa si el código es correcto)
             ◀── códigos de recuperación ───────
