@@ -1,0 +1,45 @@
+# Secretos de DEMO con valores por defecto. Se pueden sobreescribir con
+# variables de entorno (o un fichero .env) antes de "docker compose up".
+x-service: &service
+  build: .
+  restart: unless-stopped
+
+services:
+  auth-server:
+    <<: *service
+    command: python -m auth_server.app
+    environment:
+      ISSUER: http://auth-server:9000
+      DEMO_CLI_SECRET: ${DEMO_CLI_SECRET:-demo-cli-secret}
+      ORDERS_CLIENT_SECRET: ${ORDERS_CLIENT_SECRET:-orders-service-secret}
+    ports:
+      - "127.0.0.1:9000:9000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9000/health')"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  inventory-service:
+    <<: *service
+    command: python -m inventory_service.app
+    environment:
+      AUTH_URL: http://auth-server:9000
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      auth-server:
+        condition: service_healthy
+
+  orders-service:
+    <<: *service
+    command: python -m orders_service.app
+    environment:
+      AUTH_URL: http://auth-server:9000
+      INVENTORY_URL: http://inventory-service:8002
+      ORDERS_CLIENT_SECRET: ${ORDERS_CLIENT_SECRET:-orders-service-secret}
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      auth-server:
+        condition: service_healthy
