@@ -1,0 +1,38 @@
+# TODO: demos pendientes
+
+El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
+(Nitrokey, SoftHSM, Zymkey). Estas demos lo complementarían.
+
+## Certificados e identidad
+
+- [x] 1. mTLS entre dos servicios en Python, con una CA propia (ver [`mtls/`](mtls/))
+- [ ] 2. Login con OpenID Connect usando Keycloak
+- [ ] 3. Passkeys (WebAuthn), que también funcionaría con la Nitrokey
+- [ ] 4. Segundo factor con TOTP
+
+## Secretos y cifrado
+
+- [ ] 5. HashiCorp Vault con credenciales dinámicas
+- [ ] 6. Secretos cifrados en Git con SOPS y age
+- [ ] 7. Hash de contraseñas con Argon2 frente a MD5
+
+## Seguridad de aplicaciones
+
+- [ ] 8. Inyección SQL, XSS y SSRF: versión vulnerable y corregida
+- [ ] 9. Rate limiting contra fuerza bruta
+
+## Contenedores y CI
+
+- [ ] 10. Escaneo de imágenes con Trivy
+- [ ] 11. Firma de imágenes con Cosign y SBOM
+- [ ] 12. Detección de secretos con Gitleaks en pre-commit
+
+## Por completar
+
+- [ ] 13. `vpn/` está vacía: podría ser WireGuard
+- [ ] 14. `tpm2/` tiene un script sin README: podría sellar una llave con un TPM simulado
+
+## Orden sugerido
+
+Primero mTLS, porque une lo que ya hay de certificados y microservicios.
+Después Vault y WireGuard.

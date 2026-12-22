@@ -161,3 +161,7 @@ cython_debug/
 
 # jwt demo
 jwt/*.log
+
+# mtls demo
+mtls/certs/
+mtls/*.log
