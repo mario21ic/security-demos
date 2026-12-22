@@ -43,7 +43,7 @@ formato: una carpeta por demo, con README y un script que la ejecuta.
 - [ ] 16. Revocación de certificados con CRL y OCSP en OpenSSL, sobre la CA de [`mtls/`](mtls/)
 - [ ] 17. Certificados SSH de corta duración firmados por una CA SSH, en lugar de repartir `authorized_keys`
 - [ ] 18. Proxy de autenticación (`oauth2-proxy`) delante de una app sin login, usando el Keycloak de [`oidc-keycloak/`](oidc-keycloak/)
-- [ ] 19. Identidad de workloads con SPIFFE/SPIRE: certificados SVID rotados sin intervención
+- [x] 19. Identidad de workloads con SPIFFE/SPIRE: certificados SVID rotados sin intervención (ver [`spiffe-spire/`](spiffe-spire/))
 
 ### Autorización
 

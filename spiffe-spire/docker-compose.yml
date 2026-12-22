@@ -1,0 +1,108 @@
+# Valores de DEMO: token de arranque en un volumen, CA en disco, SVID de 60 s
+# para ver la rotación en un par de minutos. No usar así en producción.
+name: spiffe-spire
+
+x-spire: &spire
+  build:
+    context: .
+    target: spire
+  image: spiffe-spire-demo/spire
+
+x-workload: &workload
+  build:
+    context: .
+    target: workload
+  image: spiffe-spire-demo/workload
+  volumes:
+    # Lo único que recibe un workload: el socket de la Workload API.
+    # Ni certificados, ni llaves, ni tokens, ni variables con secretos.
+    - agent-socket:/run/spire/sockets:ro
+  tmpfs:
+    # Aquí deja spiffe-helper el SVID y su llave: en memoria, nunca en disco.
+    - /run/svid:uid=10001,gid=10001,mode=0700
+  depends_on:
+    spire-agent:
+      condition: service_healthy
+
+services:
+  spire-server:
+    <<: *spire
+    command: ["spire-server", "run", "-config", "/etc/spire/server.conf"]
+    volumes:
+      - ./spire/server.conf:/etc/spire/server.conf:ro
+      - server-data:/var/lib/spire/server
+      - server-socket:/tmp/spire-server/private
+    healthcheck:
+      test: ["CMD", "spire-server", "healthcheck"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # Contenedor de un solo uso: registra los workloads y termina.
+  spire-init:
+    <<: *spire
+    command: ["/bin/sh", "/init.sh"]
+    environment:
+      SVID_TTL: ${SVID_TTL:-60}
+    volumes:
+      - ./spire/init.sh:/init.sh:ro
+      - server-socket:/tmp/spire-server/private
+      - bootstrap:/run/spire/bootstrap
+    depends_on:
+      spire-server:
+        condition: service_healthy
+
+  spire-agent:
+    <<: *spire
+    command: ["spire-agent", "run", "-config", "/etc/spire/agent.conf"]
+    # Para atestiguar workloads el agente tiene que ver los procesos del host
+    # y preguntarle a Docker por sus contenedores.
+    pid: host
+    cgroup: host
+    volumes:
+      - ./spire/agent.conf:/etc/spire/agent.conf:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - agent-data:/var/lib/spire/agent
+      - agent-socket:/run/spire/sockets
+      - bootstrap:/run/spire/bootstrap:ro
+    depends_on:
+      spire-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "spire-agent", "healthcheck", "-socketPath", "/run/spire/sockets/agent.sock"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  inventory:
+    <<: *workload
+    command: ["inventory_service.py"]
+
+  orders:
+    <<: *workload
+    command: ["orders_service.py"]
+    ports:
+      - "127.0.0.1:${ORDERS_PORT:-8080}:8080"
+
+  # Los dos siguientes solo se usan en las pruebas negativas:
+  #   docker compose run --rm billing
+  #   docker compose run --rm intruso
+
+  # Tiene identidad (spiffe://demo.internal/billing) pero no permiso.
+  billing:
+    <<: *workload
+    command: ["cliente_directo.py"]
+    profiles: ["pruebas"]
+
+  # Mismo código y mismo socket que billing, pero nadie lo registró en SPIRE.
+  intruso:
+    <<: *workload
+    command: ["cliente_directo.py"]
+    profiles: ["pruebas"]
+
+volumes:
+  server-data:
+  server-socket:
+  agent-data:
+  agent-socket:
+  bootstrap:
