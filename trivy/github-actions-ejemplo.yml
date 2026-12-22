@@ -1,0 +1,43 @@
+# Ejemplo de puerta de calidad en GitHub Actions.
+# Para usarlo, cópialo a .github/workflows/trivy.yml en la raíz del repo.
+#
+# Trivy se ejecuta desde su imagen fijada por digest, sin acciones de terceros.
+# Si prefieres aquasecurity/trivy-action, fíjala por SHA de commit y no por
+# tag: en marzo de 2026 un atacante movió casi todos sus tags a código malicioso.
+name: trivy
+
+on:
+  pull_request:
+    paths: ["trivy/**"]
+
+permissions:
+  contents: read
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  escanear:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trivy
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir la imagen
+        run: docker build -f Dockerfile.fixed -t trivy-demo:fixed .
+
+      - name: Revisar el Dockerfile
+        run: |
+          docker run --rm -v "$PWD":/work -w /work "$TRIVY_IMAGE" \
+            config --exit-code 1 --severity HIGH,CRITICAL Dockerfile.fixed
+
+      - name: Escanear la imagen (falla con CVE altos o críticos que ya tienen arreglo)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD":/work -w /work "$TRIVY_IMAGE" \
+            image --scanners vuln,secret --severity HIGH,CRITICAL \
+            --ignore-unfixed --ignorefile .trivyignore.yaml \
+            --exit-code 1 trivy-demo:fixed

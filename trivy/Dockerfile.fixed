@@ -1,0 +1,25 @@
+# Imagen corregida: mismos archivos de la app, otra forma de empaquetarla.
+#
+#   1. Base actual y pequeña (Alpine): menos paquetes, menos CVE.
+#      Además "apk upgrade": la imagen base también envejece entre publicaciones.
+#   2. Dependencias de Python al día.
+#   3. COPY archivo por archivo: la llave privada no entra en la imagen.
+#   4. Usuario sin privilegios y HEALTHCHECK.
+FROM python:3.14-alpine
+
+RUN apk upgrade --no-cache
+
+WORKDIR /app
+
+COPY app/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app/app.py .
+
+RUN adduser -D -u 10001 demo
+USER demo
+
+EXPOSE 5030
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5030/health')"
+CMD ["python", "app.py"]
