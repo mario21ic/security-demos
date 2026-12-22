@@ -1,0 +1,4 @@
+# Herramientas descargadas por instalar_herramientas.sh
+bin/
+# Llaves, SBOM y demás archivos que genera run_demo.sh
+out/
