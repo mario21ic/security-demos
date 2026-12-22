@@ -1,0 +1,40 @@
+# Ejemplo de workflow: copiar a .github/workflows/gitleaks.yml
+#
+# El hook pre-commit es voluntario (cada persona lo instala y puede saltarlo
+# con --no-verify). Este job es la red que no se puede saltar: revisa todo el
+# historial del PR en el servidor.
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historial completo: un secreto borrado en un commit posterior
+          # sigue estando en los anteriores.
+          fetch-depth: 0
+
+      - name: Instalar Gitleaks verificando su checksum
+        run: |
+          archivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archivo}"
+          echo "${GITLEAKS_SHA256}  ${archivo}" | sha256sum -c -
+          tar -xzf "${archivo}" gitleaks
+          sudo install gitleaks /usr/local/bin/gitleaks
+
+      - name: Buscar secretos en el historial
+        # Sale con código 1 si encuentra algo, y eso hace fallar el job.
+        run: gitleaks git --redact --no-banner --verbose

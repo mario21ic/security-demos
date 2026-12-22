@@ -1,0 +1,17 @@
+#!/bin/sh
+# Hook pre-commit: revisa con Gitleaks lo que está en el index (git add)
+# antes de que exista el commit.
+#
+# Instalación en un repo:  cp hooks/pre-commit .git/hooks/pre-commit
+# Saltarlo una vez:        git commit --no-verify   (por eso también va en CI)
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  # Si falta la herramienta se bloquea: un control que falla en silencio
+  # da una seguridad que no existe.
+  echo "pre-commit: no encuentro gitleaks en el PATH. Commit bloqueado." >&2
+  exit 1
+fi
+
+# --staged   solo los cambios preparados, no todo el historial
+# --redact   no imprime el secreto completo en la terminal ni en los logs
+exec gitleaks git --pre-commit --staged --redact --no-banner --verbose

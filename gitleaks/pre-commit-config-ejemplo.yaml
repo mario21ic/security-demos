@@ -1,0 +1,20 @@
+# Lo mismo que hooks/pre-commit, pero con el framework pre-commit
+# (https://pre-commit.com). Ventaja: el archivo se versiona, así que todo el
+# equipo usa el mismo hook y la misma versión.
+#
+#   cp pre-commit-config-ejemplo.yaml <tu-repo>/.pre-commit-config.yaml
+#   pip install pre-commit
+#   pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    # Fijado al commit de v8.30.1: un tag se puede mover, un commit no.
+    rev: 8d1f98c7967eb1e79cb44ac6241a124e145d2165  # frozen: v8.30.1
+    hooks:
+      # Usa el gitleaks que ya está instalado en el PATH.
+      - id: gitleaks-system
+        # Gitleaks lee el index por su cuenta. Sin esta línea, pre-commit le
+        # pasa los nombres de los archivos y Gitleaks 8.30.1 termina con error.
+        pass_filenames: false
+      # Alternativas del mismo repo (elige una sola):
+      #   - id: gitleaks          compila Gitleaks con Go; no hay que instalarlo
+      #   - id: gitleaks-docker   lo ejecuta desde su imagen Docker

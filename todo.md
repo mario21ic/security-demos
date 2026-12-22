@@ -25,7 +25,7 @@ El repo ya cubre JWT, OAuth2, certificados, GPG y hardware criptográfico
 
 - [x] 10. Escaneo de imágenes con Trivy (ver [`trivy/`](trivy/))
 - [x] 11. Firma de imágenes con Cosign y SBOM (ver [`cosign-sbom/`](cosign-sbom/))
-- [ ] 12. Detección de secretos con Gitleaks en pre-commit
+- [x] 12. Detección de secretos con Gitleaks en pre-commit (ver [`gitleaks/`](gitleaks/))
 
 ## Por completar
 
