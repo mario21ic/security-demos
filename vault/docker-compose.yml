@@ -1,0 +1,53 @@
+# Valores de DEMO. Vault corre en modo "dev": sin TLS, en memoria y con un
+# token raíz fijo. No usar así en producción.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-superuser-pass}
+      POSTGRES_DB: tienda
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:${PG_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tienda -h 127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  vault:
+    image: hashicorp/vault:2.2
+    command: server -dev
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_ROOT_TOKEN:-root}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+      # Para poder usar el CLI con "docker compose exec vault vault ..."
+      VAULT_ADDR: http://127.0.0.1:8200
+      VAULT_TOKEN: ${VAULT_ROOT_TOKEN:-root}
+    ports:
+      - "127.0.0.1:8200:8200"
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # Contenedor de un solo uso: configura Vault y termina.
+  vault-init:
+    image: hashicorp/vault:2.2
+    entrypoint: ["/bin/sh", "/setup/setup.sh"]
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_ROOT_TOKEN:-root}
+      APP_ROLE_ID: ${APP_ROLE_ID:-demo-app}
+      APP_SECRET_ID: ${APP_SECRET_ID:-demo-app-secret-id}
+    volumes:
+      - ./vault:/setup:ro
+    depends_on:
+      vault:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
