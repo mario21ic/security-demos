@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo de passkeys</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  input, button { font: inherit; padding: .5rem .75rem; margin: .25rem .25rem .25rem 0; }
+  section { border: 1px solid #8884; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
+  pre { background: #8881; padding: .75rem; border-radius: .5rem; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .hint { opacity: .7; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Demo de passkeys (WebAuthn)</h1>
+
+<section id="anon">
+  <label for="username">Usuario</label><br>
+  <input id="username" autocomplete="username webauthn" placeholder="alice">
+  <div>
+    <button id="btn-register">Crear cuenta con passkey</button>
+    <button id="btn-login">Iniciar sesión</button>
+  </div>
+  <p class="hint">Para iniciar sesión puedes dejar el usuario vacío: la passkey ya sabe quién eres.</p>
+</section>
+
+<section id="authed" hidden>
+  <p>Sesión iniciada como <strong id="who"></strong>.</p>
+  <button id="btn-add">Añadir otra passkey</button>
+  <button id="btn-logout">Cerrar sesión</button>
+  <h3>Tus passkeys</h3>
+  <pre id="passkeys"></pre>
+</section>
+
+<h3>Registro</h3>
+<pre id="log">Listo.</pre>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (title, data) => {
+  $("log").textContent = title + (data ? "\n" + JSON.stringify(data, null, 2) : "");
+};
+
+// WebAuthn trabaja con ArrayBuffer; por HTTP viajan en base64url.
+const toB64url = (buf) =>
+  btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromB64url = (str) =>
+  Uint8Array.from(atob(str.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+async function post(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+async function register(username) {
+  const options = await post("/register/options", { username });
+  log("Opciones de registro enviadas por el servidor", options);
+  options.challenge = fromB64url(options.challenge);
+  options.user.id = fromB64url(options.user.id);
+  (options.excludeCredentials || []).forEach((c) => (c.id = fromB64url(c.id)));
+
+  // Aquí el navegador pide huella, PIN o tocar la llave, y genera el par de claves.
+  const cred = await navigator.credentials.create({ publicKey: options });
+
+  const result = await post("/register/verify", {
+    id: cred.id,
+    rawId: toB64url(cred.rawId),
+    type: cred.type,
+    authenticatorAttachment: cred.authenticatorAttachment,
+    response: {
+      clientDataJSON: toB64url(cred.response.clientDataJSON),
+      attestationObject: toB64url(cred.response.attestationObject),
+      transports: cred.response.getTransports ? cred.response.getTransports() : [],
+    },
+  });
+  log("Passkey registrada", result);
+}
+
+async function login(username) {
+  const options = await post("/login/options", { username });
+  log("Opciones de inicio de sesión enviadas por el servidor", options);
+  options.challenge = fromB64url(options.challenge);
+  (options.allowCredentials || []).forEach((c) => (c.id = fromB64url(c.id)));
+
+  // El autenticador firma el challenge con la clave privada, que nunca sale de él.
+  const cred = await navigator.credentials.get({ publicKey: options });
+
+  const result = await post("/login/verify", {
+    id: cred.id,
+    rawId: toB64url(cred.rawId),
+    type: cred.type,
+    authenticatorAttachment: cred.authenticatorAttachment,
+    response: {
+      clientDataJSON: toB64url(cred.response.clientDataJSON),
+      authenticatorData: toB64url(cred.response.authenticatorData),
+      signature: toB64url(cred.response.signature),
+      userHandle: cred.response.userHandle ? toB64url(cred.response.userHandle) : null,
+    },
+  });
+  log("Sesión iniciada", result);
+}
+
+async function refresh() {
+  const res = await fetch("/me");
+  const me = res.ok ? await res.json() : null;
+  $("anon").hidden = !!me;
+  $("authed").hidden = !me;
+  if (me) {
+    $("who").textContent = me.username;
+    $("passkeys").textContent = JSON.stringify(me.passkeys, null, 2);
+  }
+  return me;
+}
+
+function run(action) {
+  return async () => {
+    try {
+      await action();
+    } catch (err) {
+      log("Error: " + err.message);
+    }
+    await refresh();
+  };
+}
+
+$("btn-register").onclick = run(() => register($("username").value));
+$("btn-login").onclick = run(() => login($("username").value));
+$("btn-add").onclick = run(() => register($("who").textContent));
+$("btn-logout").onclick = run(() => post("/logout"));
+
+if (!window.PublicKeyCredential) log("Este navegador no soporta WebAuthn.");
+refresh();
+</script>
+</body>
+</html>
