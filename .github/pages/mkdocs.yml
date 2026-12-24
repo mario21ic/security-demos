@@ -1,0 +1,69 @@
+# Configuración base del sitio de GitHub Pages.
+# build.py la completa con la navegación (una entrada por demo) y la escribe
+# junto a la copia de los .md; no se usa directamente con `mkdocs build`.
+site_name: Security demos
+site_description: Demos prácticas de seguridad, una por carpeta.
+site_url: https://mario21ic.github.io/security-demos/
+repo_url: https://github.com/mario21ic/security-demos
+repo_name: mario21ic/security-demos
+edit_uri: blob/main/
+
+theme:
+  name: material
+  language: es
+  # Sin fuentes de Google: usa las del sistema (San Francisco en iPad).
+  font: false
+  icon:
+    logo: material/shield-lock
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro
+  features:
+    - content.action.view
+    - content.code.copy
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - toc.follow
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search:
+      lang: es
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - sane_lists
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn

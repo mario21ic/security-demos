@@ -1,0 +1,17 @@
+/* Ajustes de lectura para pantallas táctiles (iPad). */
+
+/* Las tablas anchas se desplazan dentro de su caja en vez de romper la página. */
+.md-typeset__table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Bloques de código algo más grandes: hay mucha salida de terminal. */
+.md-typeset pre > code {
+  font-size: 0.8rem;
+}
+
+/* Tarjetas de la portada. */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.4rem;
+}
